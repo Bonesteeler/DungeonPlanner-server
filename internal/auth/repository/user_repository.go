@@ -1,4 +1,5 @@
 package repo
+
 import (
 	"database/sql"
 	"errors"
@@ -15,19 +16,15 @@ type UserRepository struct {
 }
 
 func NewUserRepository(e *echo.Echo) (*UserRepository, error) {
-		password, err := db.GetPasswordSecret()
-		if err != nil {
-			return nil, err
-		}
-		connection, err := db.Connect(password, e)
-		if err != nil {
-			return nil, err
-		}
-		return &UserRepository{db: connection}, nil
+	connection, err := db.Connect(e)
+	if err != nil {
+		return nil, err
+	}
+	return &UserRepository{db: connection}, nil
 }
 
 func NewUserRepositoryWithDB(db *sql.DB) *UserRepository {
-		return &UserRepository{db: db}
+	return &UserRepository{db: db}
 }
 
 func (r *UserRepository) GetPasswordHashByUserId(id uuid.UUID) (string, error) {
@@ -63,7 +60,7 @@ func (r *UserRepository) GetUserRoleByUserId(id uuid.UUID) (string, error) {
 }
 
 func (r *UserRepository) AddUser(id uuid.UUID, username string, email string, passwordHash string) error {
-	tx , err := r.db.Begin()
+	tx, err := r.db.Begin()
 	if err != nil {
 		return err
 	}

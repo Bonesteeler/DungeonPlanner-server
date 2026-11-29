@@ -18,11 +18,7 @@ type SceneRepository struct {
 }
 
 func NewSceneRepository(e *echo.Echo) (*SceneRepository, error) {
-	password, err := db.GetPasswordSecret()
-	if err != nil {
-		return nil, err
-	}
-	connection, err := db.Connect(password, e)
+	connection, err := db.Connect(e)
 	if err != nil {
 		return nil, err
 	}
