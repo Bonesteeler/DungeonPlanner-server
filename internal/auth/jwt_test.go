@@ -17,6 +17,22 @@ var (
 	testOtherSecret   = []byte("other-secret")
 )
 
+func TestNewTokenManagerFromSecrets_UsesEnvironmentVariables(t *testing.T) {
+	t.Setenv("AUTH_ACCESS", "env-access-secret")
+	t.Setenv("AUTH_REFRESH", "env-refresh-secret")
+
+	tm, err := NewTokenManagerFromSecrets()
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if string(tm.accessSecret) != "env-access-secret" {
+		t.Errorf("expected access secret from AUTH_ACCESS, got %q", tm.accessSecret)
+	}
+	if string(tm.refreshSecret) != "env-refresh-secret" {
+		t.Errorf("expected refresh secret from AUTH_REFRESH, got %q", tm.refreshSecret)
+	}
+}
+
 // --- GenerateAccessToken ---
 
 func TestGenerateAccessToken_ReturnsNonEmptyToken(t *testing.T) {

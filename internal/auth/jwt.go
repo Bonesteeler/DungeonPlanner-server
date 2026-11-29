@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 
 	"dungeonplannerserver/internal/auth/model"
 )
@@ -29,17 +29,29 @@ func NewTokenManager(accessKey, refreshKey []byte) *TokenManager {
 }
 
 func NewTokenManagerFromSecrets() (*TokenManager, error) {
-	accessBytes, err := os.ReadFile("/run/secrets/auth-access")
-	if err != nil {
-		return nil, fmt.Errorf("failed to read access secret file: %w", err)
+	var accessBytes []byte
+	if accessSecret := os.Getenv("AUTH_ACCESS"); accessSecret != "" {
+		accessBytes = []byte(accessSecret)
+	} else {
+		var err error
+		accessBytes, err = os.ReadFile("/run/secrets/auth-access")
+		if err != nil {
+			return nil, fmt.Errorf("failed to read access secret file: %w", err)
+		}
+		accessBytes = bytes.TrimSpace(accessBytes)
 	}
-	accessBytes = bytes.TrimSpace(accessBytes)
 
-	refreshBytes, err := os.ReadFile("/run/secrets/auth-refresh")
-	if err != nil {
-		return nil, fmt.Errorf("failed to read refresh secret file: %w", err)
+	var refreshBytes []byte
+	if refreshSecret := os.Getenv("AUTH_REFRESH"); refreshSecret != "" {
+		refreshBytes = []byte(refreshSecret)
+	} else {
+		var err error
+		refreshBytes, err = os.ReadFile("/run/secrets/auth-refresh")
+		if err != nil {
+			return nil, fmt.Errorf("failed to read refresh secret file: %w", err)
+		}
+		refreshBytes = bytes.TrimSpace(refreshBytes)
 	}
-	refreshBytes = bytes.TrimSpace(refreshBytes)
 
 	return NewTokenManager(accessBytes, refreshBytes), nil
 }
@@ -83,7 +95,7 @@ func generateToken(userID string, role string, expirationTime time.Duration) *jw
 		UserID: userID,
 		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ID:			   uuid.NewString(),
+			ID:        uuid.NewString(),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(expirationTime)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
