@@ -96,7 +96,7 @@ func performIntegratedJSONRequest(t *testing.T, e *echo.Echo, path, body, access
 
 func TestAuthRoutes_IntegratedSignupLoginAndProfile(t *testing.T) {
 	e := newIntegratedAuthRoutes()
-	signupBody := `{"username":"testuser","email":"test@email.com","password":"Password1!"}`
+	signupBody := `{"username":"testuser","email":"test@email.com","password":"password"}`
 
 	rec := performIntegratedJSONRequest(t, e, "/auth/signup", signupBody, "")
 	if rec.Code != http.StatusOK {
@@ -118,16 +118,16 @@ func TestAuthRoutes_IntegratedSignupLoginAndProfile(t *testing.T) {
 		t.Errorf("profile status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 
-	loginBody := `{"email":"test@email.com","password":"Password1!"}`
+	loginBody := `{"email":"test@email.com","password":"password"}`
 	rec = performIntegratedJSONRequest(t, e, "/auth/login", loginBody, "")
 	if rec.Code != http.StatusOK {
 		t.Errorf("login status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 
-	weakLoginBody := `{"email":"test@email.com","password":"password"}`
-	rec = performIntegratedJSONRequest(t, e, "/auth/login", weakLoginBody, "")
+	shortLoginBody := `{"email":"test@email.com","password":"short"}`
+	rec = performIntegratedJSONRequest(t, e, "/auth/login", shortLoginBody, "")
 	if rec.Code != http.StatusUnauthorized {
-		t.Errorf("weak login status = %d, want 401", rec.Code)
+		t.Errorf("short login status = %d, want 401", rec.Code)
 	}
 
 	wrongLoginBody := `{"email":"test@email.com","password":"WrongPassword1!"}`
@@ -136,10 +136,10 @@ func TestAuthRoutes_IntegratedSignupLoginAndProfile(t *testing.T) {
 		t.Errorf("wrong login status = %d, want 401", rec.Code)
 	}
 
-	weakSignupBody := `{"username":"other","email":"other@email.com","password":"password"}`
-	rec = performIntegratedJSONRequest(t, e, "/auth/signup", weakSignupBody, "")
+	shortSignupBody := `{"username":"other","email":"other@email.com","password":"short"}`
+	rec = performIntegratedJSONRequest(t, e, "/auth/signup", shortSignupBody, "")
 	if rec.Code != http.StatusBadRequest {
-		t.Errorf("weak signup status = %d, want 400", rec.Code)
+		t.Errorf("short signup status = %d, want 400", rec.Code)
 	}
 
 	logoutBody := `{"refresh_token":"` + signupTokens.RefreshToken + `"}`

@@ -12,17 +12,16 @@ func TestValidatePassword(t *testing.T) {
 		password string
 		valid    bool
 	}{
-		{name: "minimum length", password: "Aa1!aaaa", valid: true},
-		{name: "maximum length", password: strings.Repeat("a", 124) + "Aa1!", valid: true},
-		{name: "unicode character classes", password: "Ää1!password", valid: true},
+		{name: "minimum length", password: "password", valid: true},
+		{name: "maximum length", password: strings.Repeat("a", 128), valid: true},
+		{name: "unicode characters", password: "Ää1!password", valid: true},
 		{name: "empty", password: "", valid: false},
-		{name: "too short", password: "Aa1!aaa", valid: false},
-		{name: "too long", password: strings.Repeat("a", 125) + "Aa1!", valid: false},
-		{name: "missing uppercase", password: "password1!", valid: false},
-		{name: "missing lowercase", password: "PASSWORD1!", valid: false},
-		{name: "missing number", password: "Password!", valid: false},
-		{name: "missing special", password: "Password1", valid: false},
-		{name: "space is not special", password: "Password1 ", valid: false},
+		{name: "too short", password: "short", valid: false},
+		{name: "too long", password: strings.Repeat("a", 129), valid: false},
+		{name: "uppercase only", password: "PASSWORD", valid: true},
+		{name: "numbers only", password: "12345678", valid: true},
+		{name: "no special characters", password: "Password1", valid: true},
+		{name: "spaces allowed", password: "Password1 ", valid: true},
 	}
 
 	for _, tt := range tests {
@@ -37,4 +36,3 @@ func TestValidatePassword(t *testing.T) {
 		})
 	}
 }
- 
