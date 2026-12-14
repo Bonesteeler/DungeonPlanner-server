@@ -351,7 +351,7 @@ func TestGenerateTokensFromLogin_InvalidPolicyDoesNotReachRepository(t *testing.
 		},
 	})
 
-	_, err := testService.GenerateTokensFromLogin("test@email.com", "password")
+	_, err := testService.GenerateTokensFromLogin("test@email.com", "short")
 	if !errors.Is(err, ErrInvalidPassword) {
 		t.Errorf("error = %v, want ErrInvalidPassword", err)
 	}
@@ -365,7 +365,7 @@ func TestUserSignup_InvalidPolicyDoesNotReachRepository(t *testing.T) {
 		},
 	})
 
-	_, err := testService.UserSignup("testuser", "password", "test@email.com")
+	_, err := testService.UserSignup("testuser", "short", "test@email.com")
 	if !errors.Is(err, ErrInvalidPassword) {
 		t.Errorf("error = %v, want ErrInvalidPassword", err)
 	}
